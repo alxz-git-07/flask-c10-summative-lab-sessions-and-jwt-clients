@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 from app import app, db
-from models import Exercise, Workout, WorkoutExercises
+from models import Exercise, User, Workout, WorkoutExercises
 
 
 def seed_data():
@@ -47,6 +47,20 @@ def seed_data():
             workouts.append(workout)
 
         db.session.add_all(workouts)
+        db.session.flush()
+
+        users = []
+        for username, password in [("alex", "password123"), ("sam", "password123")]:
+            user = User(username=username)
+            user.set_password(password)
+            users.append(user)
+
+        db.session.add_all(users)
+        db.session.flush()
+
+        users[0].workouts.extend(workouts[:5])
+        users[1].workouts.extend(workouts[5:])
+
         db.session.commit()
 
 
