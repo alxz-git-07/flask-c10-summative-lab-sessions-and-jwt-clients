@@ -1,142 +1,109 @@
-# Sessions Frontend Client
+# Workout Tracker API
 
-This React application provides a complete **session-based authentication flow** (sign up, log in, check session, log out). It is designed to connect to your **Flask backend** that manages user state using **Flask sessions**.
+## Project title
+Workout Tracker API
 
-You will not need to modify this frontend. However, your backend must implement and support the routes described below for the client to function properly.
+## Project description
+This project is a Flask REST API for managing workouts, exercises, and user authentication using Flask sessions. Users can sign up, log in, check their active session, log out, and manage their own workouts and exercise links.
 
----
-
-## Getting Started
-
-1. **Install dependencies**
+## Installation
+1. Create and activate the virtual environment:
    ```bash
-   npm install
+   pipenv install
+   pipenv shell
+   ```
+2. Run database migrations:
+   ```bash
+   flask db upgrade
+   ```
+3. Seed the database with sample users, exercises, and workouts:
+   ```bash
+   python seed.py
    ```
 
-2. **Start the application**
-   ```bash
-   npm start
-   ```
+## Run instructions
+Start the API with either of the following commands:
 
-3. **Backend requirements**
-   - Must use **Flask sessions** to store and manage authentication.
-   - Expose routes that manage login, signup, logout, and session checking.
-   - Should run on port 5555 to match proxy in package.json.
-   - Return JSON responses for all routes.
-
----
-
-## Auth Flow Overview
-
-This app handles user authentication and session state using the following endpoints:
-
----
-
-### POST `/login`
-
-**Description**: Authenticates an existing user and sets the session cookie.  
-**Headers**:
-```json
-{
-  "Content-Type": "application/json"
-}
+```bash
+python app.py
 ```
 
-**Body**:
-```json
-{
-  "username": "string",
-  "password": "string"
-}
+or
+
+```bash
+flask run --port 5555
 ```
 
-**Response**:
-```json
-{
-  "id": 1,
-  "username": "string"
-}
+The API runs on port 5555 by default.
+
+## API endpoints
+All protected resource endpoints require an active user session.
+
+### Authentication endpoints
+- POST /signup
+  - Registers a new user, hashes the password, creates a session, and returns the user payload.
+- POST /login
+  - Authenticates an existing user and creates a session.
+- GET /check_session
+  - Returns the current authenticated user if a session exists; otherwise returns an empty object.
+- DELETE /logout
+  - Clears the current session.
+
+### Exercise endpoints
+- GET /exercises
+  - Returns a list of all exercises.
+- POST /exercises
+  - Creates a new exercise.
+- GET /exercises/<int:exercise_id>
+  - Returns a single exercise by ID.
+- PATCH /exercises/<int:exercise_id>
+  - Updates an exercise by ID.
+- DELETE /exercises/<int:exercise_id>
+  - Deletes an exercise by ID.
+
+### Workout endpoints
+- GET /workouts
+  - Returns the workouts belonging to the authenticated user.
+- POST /workouts
+  - Creates a new workout and associates it with the authenticated user.
+- GET /workouts/<int:workout_id>
+  - Returns a single workout if it belongs to the authenticated user.
+- PATCH /workouts/<int:workout_id>
+  - Updates a workout if it belongs to the authenticated user.
+- DELETE /workouts/<int:workout_id>
+  - Deletes a workout if it belongs to the authenticated user.
+
+### Workout exercise link endpoint
+- POST /workouts/<int:workout_id>/exercises/<int:exercise_id>
+  - Links an exercise to a workout for the authenticated user’s workout.
+
+## Pipfile
+```toml
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+flask = "*"
+flask-sqlalchemy = "*"
+flask-migrate = "*"
+marshmallow = "*"
+flask-restful = "*"
+flask-bcrypt = "*"
+python-dotenv = "*"
+
+[dev-packages]
+
+[requires]
+python_version = "3.14"
 ```
 
----
+## Tests
+Tests are included for the authentication and authorization behavior.
 
-### POST `/signup`
-
-**Description**: Registers a new user and logs them in by setting the session.  
-**Headers**:
-```json
-{
-  "Content-Type": "application/json"
-}
-```
-
-**Body**:
-```json
-{
-  "username": "string",
-  "password": "string",
-  "password_confirmation": "string"
-}
-```
-
-**Response**:
-```json
-{
-  "id": 1,
-  "username": "string"
-}
-```
-
----
-
-### 🔄 GET `/check_session`
-
-**Description**: Verifies if a user session is active.  
-**Headers**: _(none required)_
-
-**Response (if logged in)**:
-```json
-{
-  "id": 1,
-  "username": "string"
-}
-```
-
-**Response (if not logged in)**:
-```json
-{}
-```
-
----
-
-### DELETE `/logout`
-
-**Description**: Ends the session by removing `user_id` from the session store.  
-**Headers**: _(none required)_
-
-**Response**:
-```json
-{}
-```
-
----
-
-## Session Management
-
-- When a user logs in or signs up, a session is created on the server.
-- `check_session` is used on initial load to verify if a user is still logged in.
-- On logout, the session is destroyed server-side and the frontend state is cleared.
-
----
-
-## Custom Resource Endpoints
-
-This frontend does **not include fetch calls** for your custom resource (e.g., `/notes`, `/entries`, `/tasks`). These will be added by the frontend team after your backend is complete.
-
-Ensure your resource routes:
-- Are fully protected: require login to access.
-- Use `session['user_id']` to associate and filter data per user.
-- Follow RESTful patterns: `GET`, `POST`, `PATCH`, `DELETE`.
-- Include pagination support where appropriate (e.g., `GET /notes?page=1&per_page=10`).
-
----
+- File: test_auth.py
+- Run with:
+  ```bash
+  python -m unittest test_auth.py
+  ```
