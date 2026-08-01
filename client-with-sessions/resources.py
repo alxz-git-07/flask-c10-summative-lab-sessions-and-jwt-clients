@@ -82,6 +82,7 @@ class LoginResource(Resource):
         user = User.query.filter_by(username=username).first()
         if not user or not user.check_password(password):
             return {"error": "Invalid username or password"}, 401
+        
 
         session["user_id"] = user.id
         return user.to_dict(), 200

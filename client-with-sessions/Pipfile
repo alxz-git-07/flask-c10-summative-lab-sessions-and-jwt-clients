@@ -9,8 +9,8 @@ flask-sqlalchemy = "*"
 flask-migrate = "*"
 marshmallow = "*"
 flask-restful = "*"
-flask-bcrypt = "*"
 python-dotenv = "*"
+flask-bcrypt = "*"
 
 [dev-packages]
 
